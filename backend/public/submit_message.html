@@ -1,0 +1,994 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Submit Customer Message - Branch Support</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 600px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 20px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      overflow: hidden;
+      animation: slideUp 0.5s ease-out;
+    }
+
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      padding: 30px;
+      color: white;
+      text-align: center;
+    }
+
+    .header-icon {
+      font-size: 48px;
+      margin-bottom: 10px;
+    }
+
+    .header h1 {
+      font-size: 28px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .header p {
+      font-size: 14px;
+      opacity: 0.9;
+    }
+
+    .form-container {
+      padding: 40px;
+    }
+
+    .form-group {
+      margin-bottom: 25px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #667eea;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 8px;
+    }
+
+    .form-group input,
+    .form-group textarea {
+      width: 100%;
+      padding: 14px 16px;
+      border: 2px solid #e0e0e0;
+      border-radius: 10px;
+      font-size: 15px;
+      font-family: inherit;
+      transition: all 0.3s ease;
+      outline: none;
+      background: #fff;
+    }
+
+    .form-group input:focus,
+    .form-group textarea:focus {
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    .form-group textarea {
+      resize: vertical;
+      min-height: 140px;
+      line-height: 1.6;
+    }
+
+    .form-group input::placeholder,
+    .form-group textarea::placeholder {
+      color: #bbb;
+    }
+
+    .icon-input {
+      position: relative;
+    }
+
+    .icon-input::before {
+      content: attr(data-icon);
+      position: absolute;
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 16px;
+      pointer-events: none;
+    }
+
+    .icon-input input {
+      padding-left: 45px;
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 16px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .submit-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+    }
+
+    .submit-btn:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    .submit-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .response-container {
+      margin-top: 25px;
+      padding: 20px;
+      border-radius: 12px;
+      display: none;
+      animation: fadeIn 0.3s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .response-success {
+      background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+      border: 3px solid #51cf66;
+      color: #2e7d32;
+    }
+
+    .response-error {
+      background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+      border: 3px solid #ef5350;
+      color: #c62828;
+    }
+
+    .response-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .response-content {
+      font-size: 14px;
+      line-height: 1.6;
+      background: rgba(255, 255, 255, 0.7);
+      padding: 12px;
+      border-radius: 8px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .urgency-badge {
+      display: inline-block;
+      padding: 6px 12px;
+      background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+      color: white;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-top: 8px;
+    }
+
+    .urgency-normal {
+      background: linear-gradient(135deg, #e9ecef 0%, #dee2e6 100%);
+      color: #666;
+    }
+
+    .footer {
+      text-align: center;
+      padding: 20px;
+      color: #999;
+      font-size: 13px;
+      border-top: 2px solid #f0f0f0;
+    }
+
+    .footer a {
+      color: #667eea;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .footer a:hover {
+      text-decoration: underline;
+    }
+
+    .char-count {
+      text-align: right;
+      font-size: 12px;
+      color: #999;
+      margin-top: 4px;
+      transition: color 0.3s;
+    }
+
+    .char-count.warning {
+      color: #fab005;
+      font-weight: 600;
+    }
+
+    .char-count.danger {
+      color: #ef5350;
+      font-weight: 700;
+    }
+
+    .loading-spinner {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .help-tooltip {
+      position: relative;
+      display: inline-block;
+      margin-left: 5px;
+      cursor: help;
+    }
+
+    .tooltip-icon {
+      display: inline-block;
+      width: 18px;
+      height: 18px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border-radius: 50%;
+      text-align: center;
+      line-height: 18px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .tooltip-text {
+      visibility: hidden;
+      width: 250px;
+      background: #333;
+      color: #fff;
+      text-align: left;
+      border-radius: 8px;
+      padding: 12px;
+      position: absolute;
+      z-index: 1;
+      bottom: 125%;
+      left: 50%;
+      margin-left: -125px;
+      opacity: 0;
+      transition: opacity 0.3s;
+      font-size: 12px;
+      line-height: 1.5;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+    }
+
+    .tooltip-text::after {
+      content: "";
+      position: absolute;
+      top: 100%;
+      left: 50%;
+      margin-left: -5px;
+      border-width: 5px;
+      border-style: solid;
+      border-color: #333 transparent transparent transparent;
+    }
+
+    .help-tooltip:hover .tooltip-text {
+      visibility: visible;
+      opacity: 1;
+    }
+
+    .keyword-highlighter {
+      margin-top: 12px;
+      padding: 12px;
+      background: linear-gradient(135deg, #fff3e0 0%, #ffe0b2 100%);
+      border: 2px solid #ffb74d;
+      border-radius: 8px;
+      font-size: 12px;
+      display: none;
+    }
+
+    .keyword-highlighter.show {
+      display: block;
+      animation: slideDown 0.3s ease-out;
+    }
+
+    @keyframes slideDown {
+      from {
+        opacity: 0;
+        transform: translateY(-10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .keyword-badge {
+      display: inline-block;
+      padding: 4px 8px;
+      margin: 2px;
+      background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+      color: white;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .urgency-preview {
+      margin-top: 12px;
+      padding: 15px;
+      border-radius: 10px;
+      border: 2px solid #e0e0e0;
+      background: white;
+      display: none;
+      transition: all 0.3s;
+    }
+
+    .urgency-preview.show {
+      display: block;
+      animation: fadeIn 0.3s ease-out;
+    }
+
+    .urgency-meter {
+      width: 100%;
+      height: 25px;
+      background: #e0e0e0;
+      border-radius: 15px;
+      overflow: hidden;
+      position: relative;
+      margin-top: 8px;
+    }
+
+    .urgency-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #51cf66 0%, #ffd43b 50%, #ff6b6b 100%);
+      transition: width 0.5s ease-out;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: 10px;
+      color: white;
+      font-weight: 700;
+      font-size: 12px;
+    }
+
+    .quick-templates {
+      margin-top: 12px;
+      padding: 12px;
+      background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+      border: 2px solid #90caf9;
+      border-radius: 10px;
+    }
+
+    .template-btn {
+      display: inline-block;
+      padding: 6px 12px;
+      margin: 4px;
+      background: white;
+      border: 2px solid #667eea;
+      border-radius: 6px;
+      color: #667eea;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .template-btn:hover {
+      background: #667eea;
+      color: white;
+      transform: translateY(-2px);
+    }
+
+    .input-hint {
+      font-size: 11px;
+      color: #999;
+      margin-top: 4px;
+      font-style: italic;
+    }
+
+    .validation-message {
+      font-size: 12px;
+      margin-top: 6px;
+      padding: 8px 12px;
+      border-radius: 6px;
+      display: none;
+    }
+
+    .validation-message.success {
+      background: #d4edda;
+      color: #2e7d32;
+      border: 1px solid #51cf66;
+      display: block;
+    }
+
+    .validation-message.error {
+      background: #f8d7da;
+      color: #c62828;
+      border: 1px solid #ef5350;
+      display: block;
+    }
+
+    .draft-saved {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      padding: 12px 20px;
+      background: linear-gradient(135deg, #51cf66 0%, #40c057 100%);
+      color: white;
+      border-radius: 10px;
+      box-shadow: 0 4px 15px rgba(81,207,102,0.4);
+      font-weight: 600;
+      font-size: 13px;
+      opacity: 0;
+      transition: opacity 0.3s;
+      z-index: 1000;
+    }
+
+    .draft-saved.show {
+      opacity: 1;
+    }
+
+    .form-progress {
+      margin-bottom: 20px;
+      padding: 15px;
+      background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+      border-radius: 10px;
+      border: 2px solid #dee2e6;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: #e0e0e0;
+      border-radius: 5px;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+      transition: width 0.3s ease-out;
+      width: 0%;
+    }
+
+    .progress-text {
+      font-size: 12px;
+      color: #666;
+      font-weight: 600;
+    }
+
+    @media (max-width: 600px) {
+      .form-container {
+        padding: 25px;
+      }
+      
+      .header {
+        padding: 25px;
+      }
+      
+      .header h1 {
+        font-size: 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="header-icon">💬</div>
+      <h1>Submit Customer Message</h1>
+      <p>Send us a message and our support team will respond shortly</p>
+    </div>
+
+    <div class="form-container">
+      <div class="form-progress">
+        <div class="progress-bar">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <div class="progress-text" id="progressText">Complete the form to submit (0% complete)</div>
+      </div>
+
+      <form id="msgForm">
+        <div class="form-group">
+          <label for="customerName">
+            👤 Your Name
+            <span class="help-tooltip">
+              <span class="tooltip-icon">?</span>
+              <span class="tooltip-text">Enter your full name so we can address you properly in our response</span>
+            </span>
+          </label>
+          <div class="icon-input">
+            <input 
+              type="text" 
+              id="customerName" 
+              name="customerName" 
+              placeholder="Enter your full name"
+              required
+              minlength="2"
+            />
+          </div>
+          <div class="validation-message" id="nameValidation"></div>
+          <div class="input-hint">Minimum 2 characters</div>
+        </div>
+
+        <div class="form-group">
+          <label for="customerEmail">
+            📧 Email Address
+            <span class="help-tooltip">
+              <span class="tooltip-icon">?</span>
+              <span class="tooltip-text">We'll use this email to send you updates and view your message history</span>
+            </span>
+          </label>
+          <div class="icon-input">
+            <input 
+              type="email" 
+              id="customerEmail" 
+              name="customerEmail" 
+              placeholder="your.email@example.com"
+              required
+            />
+          </div>
+          <div class="validation-message" id="emailValidation"></div>
+          <div class="input-hint">We'll never share your email</div>
+        </div>
+
+        <div class="form-group">
+          <label for="body">
+            💭 Your Message
+            <span class="help-tooltip">
+              <span class="tooltip-icon">?</span>
+              <span class="tooltip-text">Be specific! Include keywords like "urgent", "refund", "error" to help us prioritize</span>
+            </span>
+          </label>
+          
+          <div class="quick-templates">
+            <strong style="font-size: 12px; color: #667eea;">📝 Quick Templates:</strong><br>
+            <button type="button" class="template-btn" data-template="billing">💳 Billing Issue</button>
+            <button type="button" class="template-btn" data-template="technical">🔧 Technical Problem</button>
+            <button type="button" class="template-btn" data-template="refund">💰 Refund Request</button>
+            <button type="button" class="template-btn" data-template="account">👤 Account Access</button>
+          </div>
+
+          <textarea 
+            id="body" 
+            name="body" 
+            placeholder="Describe your issue or question in detail..."
+            required
+            maxlength="2000"
+            minlength="10"
+          ></textarea>
+          <div class="char-count" id="charCountContainer">
+            <span id="charCount">0</span> / 2000 characters
+          </div>
+          <div class="input-hint">Minimum 10 characters for better assistance</div>
+
+          <div class="keyword-highlighter" id="keywordHighlighter">
+            <strong>🔍 Detected Priority Keywords:</strong><br>
+            <div id="detectedKeywords"></div>
+          </div>
+
+          <div class="urgency-preview" id="urgencyPreview">
+            <strong style="font-size: 13px; color: #667eea;">📊 Urgency Level Preview</strong>
+            <div class="urgency-meter">
+              <div class="urgency-fill" id="urgencyFill">0</div>
+            </div>
+            <div style="font-size: 11px; color: #666; margin-top: 6px;" id="urgencyHint">
+              Add keywords like "urgent", "error", "refund" to increase priority
+            </div>
+          </div>
+        </div>
+
+        <button type="submit" class="submit-btn" id="submitBtn" disabled>
+          <span id="btnText">📤 Send Message</span>
+        </button>
+      </form>
+
+      <div id="responseContainer" class="response-container">
+        <div class="response-title" id="responseTitle"></div>
+        <div class="response-content" id="responseContent"></div>
+      </div>
+    </div>
+
+    <div class="footer">
+      Need urgent assistance? Visit the <a href="http://localhost:3000" target="_blank">Agent Portal</a>
+      <br>
+      <a href="customer_portal.html" style="margin-top: 8px; display: inline-block;">📬 View Your Messages</a>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById('msgForm');
+    const submitBtn = document.getElementById('submitBtn');
+    const btnText = document.getElementById('btnText');
+    const responseContainer = document.getElementById('responseContainer');
+    const responseTitle = document.getElementById('responseTitle');
+    const responseContent = document.getElementById('responseContent');
+    const bodyTextarea = document.getElementById('body');
+    const charCount = document.getElementById('charCount');
+    const charCountContainer = document.getElementById('charCountContainer');
+    const nameInput = document.getElementById('customerName');
+    const emailInput = document.getElementById('customerEmail');
+    const keywordHighlighter = document.getElementById('keywordHighlighter');
+    const detectedKeywords = document.getElementById('detectedKeywords');
+    const urgencyPreview = document.getElementById('urgencyPreview');
+    const urgencyFill = document.getElementById('urgencyFill');
+    const urgencyHint = document.getElementById('urgencyHint');
+    const progressFill = document.getElementById('progressFill');
+    const progressText = document.getElementById('progressText');
+    const nameValidation = document.getElementById('nameValidation');
+    const emailValidation = document.getElementById('emailValidation');
+
+    // Urgency keywords mapping
+    const urgencyKeywords = {
+      'urgent': 6, 'immediate': 5, 'refund': 5, 'charge': 4, 'failed': 4,
+      'not working': 5, 'down': 4, 'cannot login': 5, 'cannot log in': 5,
+      'password': 2, 'cancel': 4, 'wrong': 2, 'error': 3, 'lost': 3, 'stuck': 3,
+      'broken': 3, 'bug': 3, 'help': 1, '!': 1
+    };
+
+    // Message templates
+    const templates = {
+      billing: "I have a billing issue with my recent charge. I was charged [amount] on [date], but I believe this is incorrect because [reason]. Could you please review this and help me resolve it?",
+      technical: "I'm experiencing a technical problem with [feature/service]. When I try to [action], I get [error message or behavior]. This started happening on [date/time]. Can you help me fix this?",
+      refund: "I would like to request a refund for [product/service] purchased on [date] for [amount]. The reason for this request is [explanation]. Please let me know the process to get this refunded.",
+      account: "I'm having trouble accessing my account. When I try to login with my email [email], I [describe issue]. I've tried [what you've attempted] but it's still not working. Please help me regain access."
+    };
+
+    // Load draft from localStorage
+    function loadDraft() {
+      const draft = localStorage.getItem('messageDraft');
+      if (draft) {
+        try {
+          const data = JSON.parse(draft);
+          if (data.name) nameInput.value = data.name;
+          if (data.email) emailInput.value = data.email;
+          if (data.body) bodyTextarea.value = data.body;
+          updateCharCount();
+          updateUrgency();
+          updateProgress();
+        } catch (e) {
+          console.error('Error loading draft:', e);
+        }
+      }
+    }
+
+    // Save draft to localStorage
+    let saveTimeout;
+    function saveDraft() {
+      clearTimeout(saveTimeout);
+      saveTimeout = setTimeout(() => {
+        const draft = {
+          name: nameInput.value,
+          email: emailInput.value,
+          body: bodyTextarea.value,
+          timestamp: new Date().toISOString()
+        };
+        localStorage.setItem('messageDraft', JSON.stringify(draft));
+        showDraftSaved();
+      }, 1000);
+    }
+
+    // Show draft saved notification
+    function showDraftSaved() {
+      const notification = document.createElement('div');
+      notification.className = 'draft-saved show';
+      notification.innerHTML = '💾 Draft saved automatically';
+      document.body.appendChild(notification);
+      
+      setTimeout(() => {
+        notification.classList.remove('show');
+        setTimeout(() => notification.remove(), 300);
+      }, 2000);
+    }
+
+    // Clear draft
+    function clearDraft() {
+      localStorage.removeItem('messageDraft');
+    }
+
+    // Update character count
+    function updateCharCount() {
+      const length = bodyTextarea.value.length;
+      charCount.textContent = length;
+      
+      if (length > 1800) {
+        charCountContainer.classList.add('danger');
+        charCountContainer.classList.remove('warning');
+      } else if (length > 1500) {
+        charCountContainer.classList.add('warning');
+        charCountContainer.classList.remove('danger');
+      } else {
+        charCountContainer.classList.remove('warning', 'danger');
+      }
+    }
+
+    // Calculate urgency score
+    function calculateUrgency(text) {
+      const lower = text.toLowerCase();
+      let score = 0;
+      const foundKeywords = [];
+
+      for (const [keyword, points] of Object.entries(urgencyKeywords)) {
+        if (lower.includes(keyword)) {
+          score += points;
+          foundKeywords.push({ keyword, points });
+        }
+      }
+
+      return { score: Math.min(10, score), keywords: foundKeywords };
+    }
+
+    // Update urgency preview
+    function updateUrgency() {
+      const text = bodyTextarea.value;
+      if (text.length < 10) {
+        urgencyPreview.classList.remove('show');
+        keywordHighlighter.classList.remove('show');
+        return;
+      }
+
+      const { score, keywords } = calculateUrgency(text);
+      
+      // Update urgency meter
+      urgencyPreview.classList.add('show');
+      const percentage = (score / 10) * 100;
+      urgencyFill.style.width = percentage + '%';
+      urgencyFill.textContent = score + '/10';
+
+      if (score >= 7) {
+        urgencyHint.textContent = '🔥 High priority! You can expect a response within 1 hour';
+        urgencyHint.style.color = '#c62828';
+      } else if (score >= 5) {
+        urgencyHint.textContent = '⚡ Medium priority. Expected response within 4 hours';
+        urgencyHint.style.color = '#e65100';
+      } else {
+        urgencyHint.textContent = '📊 Normal priority. Expected response within 24 hours';
+        urgencyHint.style.color = '#666';
+      }
+
+      // Show detected keywords
+      if (keywords.length > 0) {
+        keywordHighlighter.classList.add('show');
+        detectedKeywords.innerHTML = keywords
+          .map(k => `<span class="keyword-badge">${k.keyword} (+${k.points})</span>`)
+          .join(' ');
+      } else {
+        keywordHighlighter.classList.remove('show');
+      }
+    }
+
+    // Validate name
+    function validateName() {
+      const name = nameInput.value.trim();
+      if (name.length === 0) {
+        nameValidation.className = 'validation-message';
+        return false;
+      } else if (name.length < 2) {
+        nameValidation.className = 'validation-message error';
+        nameValidation.textContent = '❌ Name must be at least 2 characters';
+        return false;
+      } else {
+        nameValidation.className = 'validation-message success';
+        nameValidation.textContent = '✓ Looks good!';
+        return true;
+      }
+    }
+
+    // Validate email
+    function validateEmail() {
+      const email = emailInput.value.trim();
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      
+      if (email.length === 0) {
+        emailValidation.className = 'validation-message';
+        return false;
+      } else if (!emailRegex.test(email)) {
+        emailValidation.className = 'validation-message error';
+        emailValidation.textContent = '❌ Please enter a valid email address';
+        return false;
+      } else {
+        emailValidation.className = 'validation-message success';
+        emailValidation.textContent = '✓ Valid email format!';
+        return true;
+      }
+    }
+
+    // Update progress bar
+    function updateProgress() {
+      const fields = [
+        { element: nameInput, weight: 33, valid: validateName },
+        { element: emailInput, weight: 33, valid: validateEmail },
+        { element: bodyTextarea, weight: 34, valid: () => bodyTextarea.value.length >= 10 }
+      ];
+
+      let totalProgress = 0;
+      let completedFields = 0;
+
+      fields.forEach(field => {
+        if (field.element.value.trim().length > 0) {
+          if (field.valid()) {
+            totalProgress += field.weight;
+            completedFields++;
+          } else {
+            totalProgress += field.weight * 0.5; // Partial credit
+          }
+        }
+      });
+
+      progressFill.style.width = totalProgress + '%';
+      progressText.textContent = `Complete the form to submit (${Math.round(totalProgress)}% complete)`;
+
+      // Enable submit button only when form is complete
+      submitBtn.disabled = totalProgress < 100;
+    }
+
+    // Template buttons
+    document.querySelectorAll('.template-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const template = btn.dataset.template;
+        bodyTextarea.value = templates[template];
+        updateCharCount();
+        updateUrgency();
+        updateProgress();
+        saveDraft();
+        bodyTextarea.focus();
+      });
+    });
+
+    // Event listeners
+    nameInput.addEventListener('input', () => {
+      updateProgress();
+      saveDraft();
+    });
+
+    nameInput.addEventListener('blur', validateName);
+
+    emailInput.addEventListener('input', () => {
+      updateProgress();
+      saveDraft();
+    });
+
+    emailInput.addEventListener('blur', validateEmail);
+
+    bodyTextarea.addEventListener('input', () => {
+      updateCharCount();
+      updateUrgency();
+      updateProgress();
+      saveDraft();
+    });
+
+    // Load draft on page load
+    window.addEventListener('load', loadDraft);
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      // Disable form
+      submitBtn.disabled = true;
+      btnText.innerHTML = '<span class="loading-spinner"></span> Sending...';
+      responseContainer.style.display = 'none';
+      
+      const formData = {
+        customerName: form.customerName.value.trim(),
+        customerEmail: form.customerEmail.value.trim(),
+        body: form.body.value.trim()
+      };
+
+      try {
+        const res = await fetch('/api/messages', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(formData)
+        });
+
+        const json = await res.json();
+
+        if (res.ok) {
+          // Success
+          responseContainer.className = 'response-container response-success';
+          responseTitle.innerHTML = '✅ Message Sent Successfully!';
+          
+          const urgencyBadge = json.urgentFlag 
+            ? '<span class="urgency-badge">🔥 High Priority - Urgent</span>'
+            : '<span class="urgency-badge urgency-normal">📊 Normal Priority</span>';
+          
+          responseContent.innerHTML = `
+            <strong>Message ID:</strong> #${json.id}<br>
+            <strong>Received:</strong> ${new Date(json.receivedAt).toLocaleString()}<br>
+            <strong>Urgency Score:</strong> ${json.urgentScore}/10<br>
+            ${urgencyBadge}<br><br>
+            <strong>Your message has been received and will be reviewed by our support team.</strong><br>
+            ${json.urgentFlag ? 'Due to the urgent nature, you can expect a response within 1 hour.' : 'You can expect a response within 24 hours.'}<br><br>
+            <a href="customer_portal.html?email=${encodeURIComponent(formData.customerEmail)}" 
+               style="display: inline-block; margin-top: 12px; padding: 10px 20px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; text-decoration: none; border-radius: 8px; font-weight: 600; box-shadow: 0 2px 8px rgba(102,126,234,0.3);">
+              📬 View Your Messages & Responses
+            </a>
+          `;
+          
+          // Reset form
+          form.reset();
+          charCount.textContent = '0';
+        } else {
+          // Error
+          responseContainer.className = 'response-container response-error';
+          responseTitle.innerHTML = '❌ Error Sending Message';
+          responseContent.textContent = json.error || 'An error occurred while sending your message. Please try again.';
+        }
+
+        responseContainer.style.display = 'block';
+        responseContainer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+        // Clear draft after successful submission
+        if (res.ok) {
+          clearDraft();
+        }
+
+      } catch (error) {
+        // Network error
+        responseContainer.className = 'response-container response-error';
+        responseTitle.innerHTML = '❌ Connection Error';
+        responseContent.textContent = 'Unable to connect to the server. Please check your connection and try again.';
+        responseContainer.style.display = 'block';
+      } finally {
+        // Re-enable form
+        submitBtn.disabled = false;
+        btnText.textContent = '📤 Send Message';
+      }
+    });
+  </script>
+</body>
+</html>

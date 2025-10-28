@@ -1,0 +1,1106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Customer Portal - View Your Messages</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 20px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      overflow: hidden;
+      animation: slideUp 0.5s ease-out;
+    }
+
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      padding: 30px;
+      color: white;
+      text-align: center;
+    }
+
+    .header-icon {
+      font-size: 48px;
+      margin-bottom: 10px;
+    }
+
+    .header h1 {
+      font-size: 28px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .header p {
+      font-size: 14px;
+      opacity: 0.9;
+    }
+
+    .search-container {
+      padding: 30px;
+      border-bottom: 2px solid #f0f0f0;
+      background: linear-gradient(135deg, #fafafa 0%, #ffffff 100%);
+    }
+
+    .search-form {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 15px;
+    }
+
+    .filter-options {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 15px;
+    }
+
+    .filter-chip {
+      padding: 8px 16px;
+      background: white;
+      border: 2px solid #e0e0e0;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .filter-chip:hover {
+      border-color: #667eea;
+      transform: translateY(-2px);
+    }
+
+    .filter-chip.active {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border-color: #667eea;
+    }
+
+    .stats-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-top: 15px;
+    }
+
+    .stat-card {
+      padding: 15px;
+      background: white;
+      border-radius: 10px;
+      border: 2px solid #e0e0e0;
+      text-align: center;
+      transition: all 0.3s;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    .stat-number {
+      font-size: 28px;
+      font-weight: 700;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: #666;
+      margin-top: 4px;
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+
+    .refresh-btn {
+      padding: 14px 24px;
+      background: linear-gradient(135deg, #51cf66 0%, #40c057 100%);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.3s;
+      box-shadow: 0 4px 15px rgba(81,207,102,0.3);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .refresh-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(81,207,102,0.4);
+    }
+
+    .refresh-btn.spinning {
+      pointer-events: none;
+    }
+
+    .refresh-btn.spinning .refresh-icon {
+      animation: spin 1s linear infinite;
+    }
+
+    .sort-options {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-top: 15px;
+    }
+
+    .sort-btn {
+      padding: 8px 14px;
+      background: white;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+      color: #666;
+    }
+
+    .sort-btn:hover {
+      border-color: #667eea;
+      color: #667eea;
+    }
+
+    .sort-btn.active {
+      background: #667eea;
+      color: white;
+      border-color: #667eea;
+    }
+
+    .search-input {
+      flex: 1;
+      padding: 14px 16px;
+      border: 2px solid #e0e0e0;
+      border-radius: 10px;
+      font-size: 15px;
+      outline: none;
+      transition: all 0.3s;
+    }
+
+    .search-input:focus {
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    .search-btn {
+      padding: 14px 30px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.3s;
+      box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+    }
+
+    .search-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+    }
+
+    .clear-btn {
+      padding: 14px 24px;
+      background: #6c757d;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .clear-btn:hover {
+      background: #5a6268;
+    }
+
+    .content {
+      padding: 30px;
+      min-height: 300px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: #999;
+    }
+
+    .empty-state-icon {
+      font-size: 80px;
+      margin-bottom: 20px;
+      opacity: 0.3;
+    }
+
+    .empty-state-title {
+      font-size: 20px;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    .empty-state-text {
+      font-size: 14px;
+      color: #bbb;
+    }
+
+    .loading {
+      text-align: center;
+      padding: 60px 20px;
+    }
+
+    .loading-spinner {
+      display: inline-block;
+      width: 40px;
+      height: 40px;
+      border: 4px solid rgba(102, 126, 234, 0.1);
+      border-top-color: #667eea;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin-bottom: 20px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .message-card {
+      background: white;
+      border: 2px solid #e0e0e0;
+      border-radius: 15px;
+      padding: 25px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      transition: all 0.3s;
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .message-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 5px;
+      height: 100%;
+      background: linear-gradient(180deg, #667eea 0%, #764ba2 100%);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .message-card:hover {
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.12);
+      transform: translateX(5px);
+      border-color: #667eea;
+    }
+
+    .message-card:hover::before {
+      opacity: 1;
+    }
+
+    .message-card.expanded {
+      border-color: #764ba2;
+    }
+
+    .collapse-btn {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      padding: 8px 16px;
+      background: #f0f0f0;
+      border: none;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+      color: #666;
+      z-index: 10;
+    }
+
+    .collapse-btn:hover {
+      background: #667eea;
+      color: white;
+    }
+
+    .message-content-collapsed {
+      max-height: 60px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .message-content-collapsed::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 30px;
+      background: linear-gradient(to bottom, transparent, white);
+    }
+
+    .new-badge {
+      position: absolute;
+      top: 20px;
+      right: 100px;
+      padding: 6px 12px;
+      background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+      color: white;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.8; transform: scale(1.05); }
+    }
+
+    .export-btn {
+      padding: 10px 20px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+      box-shadow: 0 4px 15px rgba(102,126,234,0.3);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .export-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(102,126,234,0.4);
+    }
+
+    .toast-notification {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      padding: 16px 24px;
+      background: linear-gradient(135deg, #51cf66 0%, #40c057 100%);
+      color: white;
+      border-radius: 12px;
+      box-shadow: 0 8px 24px rgba(81,207,102,0.4);
+      font-weight: 600;
+      opacity: 0;
+      transform: translateY(100px);
+      transition: all 0.4s;
+      z-index: 1000;
+    }
+
+    .toast-notification.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .message-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 20px;
+      padding-bottom: 15px;
+      border-bottom: 2px solid #f0f0f0;
+    }
+
+    .message-id {
+      font-size: 12px;
+      color: #999;
+      font-weight: 600;
+    }
+
+    .message-status {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .status-badge {
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .status-pending {
+      background: linear-gradient(135deg, #ffd43b 0%, #fab005 100%);
+      color: white;
+    }
+
+    .status-responded {
+      background: linear-gradient(135deg, #51cf66 0%, #40c057 100%);
+      color: white;
+    }
+
+    .urgency-badge {
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .urgency-high {
+      background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+      color: white;
+    }
+
+    .urgency-normal {
+      background: linear-gradient(135deg, #e9ecef 0%, #dee2e6 100%);
+      color: #666;
+    }
+
+    .message-info {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+
+    .info-item {
+      padding: 12px;
+      background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+      border-radius: 8px;
+      border: 1px solid #dee2e6;
+    }
+
+    .info-label {
+      font-size: 11px;
+      color: #667eea;
+      font-weight: 600;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .info-value {
+      font-size: 14px;
+      color: #333;
+      font-weight: 600;
+    }
+
+    .message-body-section {
+      margin-bottom: 20px;
+    }
+
+    .section-title {
+      font-size: 12px;
+      color: #667eea;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 12px;
+    }
+
+    .message-body {
+      padding: 18px;
+      background: #fff;
+      border: 2px solid #e0e0e0;
+      border-radius: 10px;
+      font-size: 14px;
+      line-height: 1.6;
+      color: #333;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+    }
+
+    .response-section {
+      margin-top: 20px;
+      padding: 20px;
+      border-radius: 12px;
+    }
+
+    .response-pending {
+      background: linear-gradient(135deg, #fff3e0 0%, #ffe0b2 100%);
+      border: 2px solid #ffb74d;
+    }
+
+    .response-answered {
+      background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+      border: 2px solid #51cf66;
+    }
+
+    .response-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 15px;
+    }
+
+    .response-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .response-icon-pending {
+      background: linear-gradient(135deg, #ffd43b 0%, #fab005 100%);
+      color: white;
+    }
+
+    .response-icon-answered {
+      background: linear-gradient(135deg, #51cf66 0%, #40c057 100%);
+      color: white;
+    }
+
+    .response-info {
+      flex: 1;
+    }
+
+    .response-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #333;
+      margin-bottom: 2px;
+    }
+
+    .response-meta {
+      font-size: 12px;
+      color: #666;
+    }
+
+    .response-body {
+      padding: 16px;
+      background: rgba(255, 255, 255, 0.8);
+      border-radius: 8px;
+      font-size: 14px;
+      line-height: 1.6;
+      color: #333;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+    }
+
+    .footer {
+      text-align: center;
+      padding: 25px;
+      border-top: 2px solid #f0f0f0;
+      background: #fafafa;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 20px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .footer-link {
+      color: #667eea;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .footer-link:hover {
+      text-decoration: underline;
+    }
+
+    .error-message {
+      padding: 20px;
+      background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+      border: 2px solid #ef5350;
+      border-radius: 12px;
+      color: #c62828;
+      text-align: center;
+      font-weight: 600;
+    }
+
+    @media (max-width: 600px) {
+      .message-info {
+        grid-template-columns: 1fr;
+      }
+
+      .search-form {
+        flex-direction: column;
+      }
+
+      .search-btn, .clear-btn {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="header-icon">📬</div>
+      <h1>Customer Portal</h1>
+      <p>Track your messages and view responses from our support team</p>
+    </div>
+
+    <div class="search-container">
+      <form id="searchForm" class="search-form">
+        <input 
+          type="email" 
+          id="emailInput" 
+          class="search-input" 
+          placeholder="Enter your email address to view your messages"
+          required
+        />
+        <button type="submit" class="search-btn">🔍 Search</button>
+        <button type="button" id="clearBtn" class="clear-btn" style="display: none;">✕ Clear</button>
+        <button type="button" id="refreshBtn" class="refresh-btn" style="display: none;">
+          <span class="refresh-icon">🔄</span> Refresh
+        </button>
+      </form>
+
+      <!-- Filter Options -->
+      <div id="filterContainer" class="filter-options" style="display: none;">
+        <div class="filter-chip" data-filter="all">📋 All Messages</div>
+        <div class="filter-chip" data-filter="urgent">🚨 Urgent Only</div>
+        <div class="filter-chip" data-filter="pending">⏳ Pending</div>
+        <div class="filter-chip" data-filter="answered">✅ Answered</div>
+        <button type="button" id="exportBtn" class="export-btn">📥 Export Messages</button>
+      </div>
+
+      <!-- Sort Options -->
+      <div id="sortContainer" class="sort-options" style="display: none;">
+        <span style="font-size: 12px; color: #666; font-weight: 600;">Sort by:</span>
+        <button class="sort-btn active" data-sort="date-desc">Newest First</button>
+        <button class="sort-btn" data-sort="date-asc">Oldest First</button>
+        <button class="sort-btn" data-sort="urgency">Urgency</button>
+      </div>
+
+      <!-- Stats -->
+      <div id="statsContainer" class="stats-container" style="display: none;">
+        <div class="stat-card">
+          <div class="stat-number" id="totalCount">0</div>
+          <div class="stat-label">Total Messages</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number" id="urgentCount">0</div>
+          <div class="stat-label">Urgent</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number" id="pendingCount">0</div>
+          <div class="stat-label">Pending</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number" id="answeredCount">0</div>
+          <div class="stat-label">Answered</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="content" id="content">
+      <div class="empty-state">
+        <div class="empty-state-icon">📧</div>
+        <div class="empty-state-title">Enter your email to view messages</div>
+        <div class="empty-state-text">Type your email address above and click search to see all your messages and responses</div>
+      </div>
+    </div>
+
+    <div class="footer">
+      <div class="footer-links">
+        <a href="submit_message.html" class="footer-link">📤 Submit New Message</a>
+        <a href="http://localhost:3000" class="footer-link" target="_blank">👥 Agent Portal</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast-notification"></div>
+
+  <script>
+    const searchForm = document.getElementById('searchForm');
+    const emailInput = document.getElementById('emailInput');
+    const clearBtn = document.getElementById('clearBtn');
+    const refreshBtn = document.getElementById('refreshBtn');
+    const exportBtn = document.getElementById('exportBtn');
+    const content = document.getElementById('content');
+    const filterContainer = document.getElementById('filterContainer');
+    const sortContainer = document.getElementById('sortContainer');
+    const statsContainer = document.getElementById('statsContainer');
+    const toast = document.getElementById('toast');
+
+    let currentEmail = '';
+    let allMessages = [];
+    let filteredMessages = [];
+    let currentFilter = 'all';
+    let currentSort = 'date-desc';
+    let expandedCards = new Set();
+
+    // Save email to localStorage
+    function saveEmail(email) {
+      localStorage.setItem('customerEmail', email);
+    }
+
+    // Load email from localStorage
+    function loadEmail() {
+      return localStorage.getItem('customerEmail');
+    }
+
+    // Show toast notification
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add('show');
+      setTimeout(() => {
+        toast.classList.remove('show');
+      }, 3000);
+    }
+
+    // Update statistics
+    function updateStats(messages) {
+      const total = messages.length;
+      const urgent = messages.filter(m => m.urgency >= 7).length;
+      const pending = messages.filter(m => m.status === 'PENDING').length;
+      const answered = messages.filter(m => m.status === 'ANSWERED').length;
+
+      document.getElementById('totalCount').textContent = total;
+      document.getElementById('urgentCount').textContent = urgent;
+      document.getElementById('pendingCount').textContent = pending;
+      document.getElementById('answeredCount').textContent = answered;
+    }
+
+    // Filter messages
+    function filterMessages() {
+      if (currentFilter === 'all') {
+        filteredMessages = [...allMessages];
+      } else if (currentFilter === 'urgent') {
+        filteredMessages = allMessages.filter(m => m.urgency >= 7);
+      } else if (currentFilter === 'pending') {
+        filteredMessages = allMessages.filter(m => m.status === 'PENDING');
+      } else if (currentFilter === 'answered') {
+        filteredMessages = allMessages.filter(m => m.status === 'ANSWERED');
+      }
+      sortMessages();
+      renderMessages();
+    }
+
+    // Sort messages
+    function sortMessages() {
+      if (currentSort === 'date-desc') {
+        filteredMessages.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+      } else if (currentSort === 'date-asc') {
+        filteredMessages.sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
+      } else if (currentSort === 'urgency') {
+        filteredMessages.sort((a, b) => b.urgency - a.urgency);
+      }
+    }
+
+    // Export messages to JSON
+    function exportMessages() {
+      const dataStr = JSON.stringify(allMessages, null, 2);
+      const dataBlob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(dataBlob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `messages_${currentEmail.replace('@', '_')}_${Date.now()}.json`;
+      link.click();
+      URL.revokeObjectURL(url);
+      showToast('✅ Messages exported successfully!');
+    }
+
+    // Toggle card expansion
+    function toggleCard(messageId) {
+      if (expandedCards.has(messageId)) {
+        expandedCards.delete(messageId);
+      } else {
+        expandedCards.add(messageId);
+      }
+      renderMessages();
+    }
+
+    searchForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = emailInput.value.trim();
+      if (!email) return;
+
+      currentEmail = email;
+      saveEmail(email);
+      clearBtn.style.display = 'block';
+      refreshBtn.style.display = 'flex';
+      await loadMessages(email);
+    });
+
+    clearBtn.addEventListener('click', () => {
+      emailInput.value = '';
+      currentEmail = '';
+      allMessages = [];
+      filteredMessages = [];
+      expandedCards.clear();
+      clearBtn.style.display = 'none';
+      refreshBtn.style.display = 'none';
+      filterContainer.style.display = 'none';
+      sortContainer.style.display = 'none';
+      statsContainer.style.display = 'none';
+      localStorage.removeItem('customerEmail');
+      showEmptyState();
+    });
+
+    refreshBtn.addEventListener('click', async () => {
+      if (!currentEmail) return;
+      refreshBtn.classList.add('spinning');
+      await loadMessages(currentEmail);
+      refreshBtn.classList.remove('spinning');
+      showToast('✅ Messages refreshed!');
+    });
+
+    exportBtn.addEventListener('click', exportMessages);
+
+    // Filter chip click handlers
+    document.querySelectorAll('.filter-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        currentFilter = chip.dataset.filter;
+        filterMessages();
+        showToast(`Showing: ${chip.textContent}`);
+      });
+    });
+
+    // Sort button click handlers
+    document.querySelectorAll('.sort-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.sort-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentSort = btn.dataset.sort;
+        filterMessages();
+        showToast(`Sorted: ${btn.textContent}`);
+      });
+    });
+
+    function showEmptyState() {
+      content.innerHTML = `
+        <div class="empty-state">
+          <div class="empty-state-icon">📧</div>
+          <div class="empty-state-title">Enter your email to view messages</div>
+          <div class="empty-state-text">Type your email address above and click search to see all your messages and responses</div>
+        </div>
+      `;
+    }
+
+    function showLoading() {
+      content.innerHTML = `
+        <div class="loading">
+          <div class="loading-spinner"></div>
+          <div style="color: #667eea; font-weight: 600;">Loading your messages...</div>
+        </div>
+      `;
+    }
+
+    function showError(message) {
+      content.innerHTML = `
+        <div class="error-message">
+          ❌ ${message}
+        </div>
+      `;
+    }
+
+    function showNoMessages(email) {
+      content.innerHTML = `
+        <div class="empty-state">
+          <div class="empty-state-icon">📭</div>
+          <div class="empty-state-title">No messages found</div>
+          <div class="empty-state-text">We couldn't find any messages for <strong>${email}</strong></div>
+          <div style="margin-top: 20px;">
+            <a href="submit_message.html" style="color: #667eea; font-weight: 600; text-decoration: none;">
+              📤 Submit your first message
+            </a>
+          </div>
+        </div>
+      `;
+    }
+
+    async function loadMessages(email) {
+      showLoading();
+
+      try {
+        console.log('Searching for messages with email:', email);
+        const response = await fetch(`/api/messages?email=${encodeURIComponent(email)}`);
+        
+        if (!response.ok) {
+          throw new Error('Failed to fetch messages');
+        }
+
+        const messages = await response.json();
+        console.log('Received messages:', messages.length, messages);
+
+        if (messages.length === 0) {
+          filterContainer.style.display = 'none';
+          sortContainer.style.display = 'none';
+          statsContainer.style.display = 'none';
+          showNoMessages(email);
+          return;
+        }
+
+        allMessages = messages;
+        filteredMessages = [...messages];
+        
+        // Show interactive controls
+        filterContainer.style.display = 'flex';
+        sortContainer.style.display = 'flex';
+        statsContainer.style.display = 'grid';
+
+        // Update statistics
+        updateStats(messages);
+
+        // Apply filters and render
+        filterMessages();
+
+      } catch (error) {
+        console.error('Error loading messages:', error);
+        showError('Unable to load messages. Please check your connection and try again.');
+      }
+    }
+
+    function renderMessages() {
+      const html = filteredMessages.map(msg => {
+        const isExpanded = expandedCards.has(msg.id);
+        const isNew = msg.responded && (Date.now() - new Date(msg.respondedAt).getTime() < 300000); // New if responded in last 5 min
+
+        return `
+        <div class="message-card ${isExpanded ? 'expanded' : ''}" onclick="toggleCard(${msg.id})">
+          ${isNew ? '<div class="new-badge">New Response</div>' : ''}
+          <button class="collapse-btn" onclick="event.stopPropagation(); toggleCard(${msg.id})">
+            ${isExpanded ? '⬆ Collapse' : '⬇ Expand'}
+          </button>
+
+          <div class="message-header">
+            <div class="message-id">Message #${msg.id}</div>
+            <div class="message-status">
+              <span class="status-badge ${msg.responded ? 'status-responded' : 'status-pending'}">
+                ${msg.responded ? '✅ Responded' : '⏳ Pending'}
+              </span>
+              <span class="urgency-badge ${msg.urgentFlag ? 'urgency-high' : 'urgency-normal'}">
+                ${msg.urgentFlag ? '🔥 Urgent' : '📊 Normal'} (${msg.urgency}/10)
+              </span>
+            </div>
+          </div>
+
+          <div class="message-info">
+            <div class="info-item">
+              <div class="info-label">👤 Your Name</div>
+              <div class="info-value">${msg.customerName}</div>
+            </div>
+            <div class="info-item">
+              <div class="info-label">📧 Email</div>
+              <div class="info-value">${msg.email}</div>
+            </div>
+            <div class="info-item">
+              <div class="info-label">📅 Submitted</div>
+              <div class="info-value">${new Date(msg.timestamp).toLocaleString()}</div>
+            </div>
+            <div class="info-item">
+              <div class="info-label">📊 Urgency Score</div>
+              <div class="info-value">${msg.urgency}/10</div>
+            </div>
+          </div>
+
+          <div class="message-section">
+            <div class="section-title">💬 Your Message</div>
+            <div class="section-content ${!isExpanded ? 'message-content-collapsed' : ''}">
+              ${msg.message}
+            </div>
+          </div>
+
+          ${msg.responded ? `
+            <div class="response-section">
+              <div class="response-header">
+                <div class="response-icon ${msg.status === 'PENDING' ? 'response-icon-pending' : 'response-icon-answered'}">
+                  ${msg.status === 'PENDING' ? '⏳' : '✅'}
+                </div>
+                <div class="response-info">
+                  <div class="response-title">Agent Response</div>
+                  <div class="response-meta">
+                    Responded by ${msg.agentName || 'Support Team'} • ${new Date(msg.respondedAt).toLocaleString()}
+                  </div>
+                </div>
+              </div>
+              <div class="response-body ${!isExpanded ? 'message-content-collapsed' : ''}">
+                ${msg.agentResponse}
+              </div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+      }).join('');
+
+      content.innerHTML = html || '<div class="empty-state"><div class="empty-state-title">No messages match your filter</div></div>';
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    // Auto-load saved email on page load
+    window.addEventListener('DOMContentLoaded', () => {
+      const savedEmail = loadEmail();
+      if (savedEmail) {
+        emailInput.value = savedEmail;
+        currentEmail = savedEmail;
+        clearBtn.style.display = 'block';
+        refreshBtn.style.display = 'flex';
+        loadMessages(savedEmail);
+      }
+    });
+
+    // Auto-load if email is in URL (for direct links)
+    const urlParams = new URLSearchParams(window.location.search);
+    const emailParam = urlParams.get('email');
+    if (emailParam) {
+      emailInput.value = emailParam;
+      currentEmail = emailParam;
+      saveEmail(emailParam);
+      clearBtn.style.display = 'block';
+      refreshBtn.style.display = 'flex';
+      loadMessages(emailParam);
+    }
+
+    // Auto-refresh every 30 seconds if email is loaded
+    setInterval(() => {
+      if (currentEmail) {
+        loadMessages(currentEmail);
+      }
+    }, 30000);
+  </script>
+</body>
+</html>
