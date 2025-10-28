@@ -1,12 +1,15 @@
 import React, { useEffect, useState } from 'react';
-import { fetchMessage, postResponse } from '../api';
+import { fetchMessage, postResponse, lockMessage, unlockMessage, keepaliveLock } from '../api';
 
-export default function MessageDetail({ messageId, agentName }) {
+export default function MessageDetail({ messageId, agentName, agentId, branch }) {
   const [message, setMessage] = useState(null);
   const [responseText, setResponseText] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+  const [lockError, setLockError] = useState(null);
+  const [keepingAlive, setKeepingAlive] = useState(false);
 
+  // ALL HOOKS MUST COME FIRST - before any returns!
   useEffect(() => {
     if (!messageId) {
       setMessage(null);
@@ -33,6 +36,22 @@ export default function MessageDetail({ messageId, agentName }) {
     return () => { mounted = false; };
   }, [messageId]);
 
+  // Lock keepalive effect
+  useEffect(() => {
+    if (!message || message.lockOwnerId !== agentId) return;
+    let active = true;
+    const interval = setInterval(async () => {
+      if (!active) return;
+      try {
+        setKeepingAlive(true);
+        await keepaliveLock(message.id, agentId);
+      } catch {}
+      finally { setKeepingAlive(false); }
+    }, 60 * 1000); // every 60s
+    return () => { active = false; clearInterval(interval); };
+  }, [message?.id, message?.lockOwnerId, agentId]);
+
+  // NOW we can do conditional returns
   if (!messageId) return (
     <div style={{
       background: '#fff',
@@ -106,6 +125,10 @@ export default function MessageDetail({ messageId, agentName }) {
     </div>
   );
 
+  // Calculate lock status
+  const isLockedByMe = message && message.lockOwnerId === agentId;
+  const isLocked = message && message.lockOwnerId && !isLockedByMe;
+
   async function handleRespond() {
     if (!responseText.trim()) {
       alert('Please type a response');
@@ -113,7 +136,7 @@ export default function MessageDetail({ messageId, agentName }) {
     }
     try {
       setLoading(true);
-      const updated = await postResponse(message.id, responseText, agentName);
+      const updated = await postResponse(message.id, responseText, agentName, agentId);
       setMessage(updated);
       setResponseText('');
       setError(null);
@@ -122,6 +145,30 @@ export default function MessageDetail({ messageId, agentName }) {
       setError('Failed to send response. Please try again.');
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function handleClaim() {
+    try {
+      const updated = await lockMessage(message.id, agentId, agentName);
+      if (updated.error) {
+        setLockError(updated.message || `Locked by ${updated.lockOwnerName}`);
+      } else {
+        setLockError(null);
+        setMessage(updated);
+      }
+    } catch (e) {
+      setLockError('Failed to claim lock');
+    }
+  }
+
+  async function handleRelease() {
+    try {
+      const updated = await unlockMessage(message.id, agentId);
+      setMessage(updated);
+      setLockError(null);
+    } catch (e) {
+      setLockError('Failed to release lock');
     }
   }
 
@@ -217,6 +264,47 @@ export default function MessageDetail({ messageId, agentName }) {
           </div>
           <div style={{ fontSize: 14, lineHeight: 1.6, color: '#333' }}>{message.body}</div>
         </div>
+
+        {/* Lock status & controls */}
+        <div style={{
+          marginBottom: 20,
+          padding: 12,
+          background: 'linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%)',
+          borderRadius: 10,
+          border: '2px solid #e0e0e0',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between'
+        }}>
+          <div style={{ fontSize: 13, color: '#555' }}>
+            {isLockedByMe && (
+              <span>🔒 You hold the lock {message.lockExpiresAt ? `(until ${new Date(message.lockExpiresAt).toLocaleTimeString()})` : ''}</span>
+            )}
+            {isLocked && (
+              <span>⛔ Locked by <strong>{message.lockOwnerName}</strong></span>
+            )}
+            {!isLocked && !isLockedByMe && (
+              <span>🟢 Not locked</span>
+            )}
+          </div>
+          <div style={{ display: 'flex', gap: 10 }}>
+            {!isLockedByMe && (
+              <button onClick={handleClaim} disabled={!!isLocked} style={{ padding: '8px 12px', borderRadius: 8, border: '1px solid #e0e0e0', fontWeight: 700 }}>
+                🔒 Claim
+              </button>
+            )}
+            {isLockedByMe && (
+              <button onClick={handleRelease} style={{ padding: '8px 12px', borderRadius: 8, border: '1px solid #e0e0e0', fontWeight: 700 }}>
+                🔓 Release
+              </button>
+            )}
+          </div>
+        </div>
+        {lockError && (
+          <div style={{ marginBottom: 20, padding: 12, background: '#ffebee', color: '#c62828', border: '2px solid #ef5350', borderRadius: 8, fontSize: 13, fontWeight: 600 }}>
+            ❌ {lockError}
+          </div>
+        )}
 
         <div style={{ 
           marginBottom: 20, 
@@ -341,22 +429,22 @@ export default function MessageDetail({ messageId, agentName }) {
                 onFocus={e => e.target.style.borderColor = '#667eea'}
                 onBlur={e => e.target.style.borderColor = '#e0e0e0'}
                 placeholder="Type your response here..."
-                disabled={loading}
+                disabled={loading || !isLockedByMe}
               />
               <div style={{ marginTop: 12, display: 'flex', gap: 10, alignItems: 'center' }}>
                 <button 
                   onClick={handleRespond}
-                  disabled={loading || !responseText.trim()}
+                  disabled={loading || !responseText.trim() || !isLockedByMe}
                   style={{
                     padding: '12px 30px',
                     fontSize: 15,
-                    background: (loading || !responseText.trim()) 
+                    background: (loading || !responseText.trim() || !isLockedByMe) 
                       ? '#ccc' 
                       : 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
                     color: '#fff',
                     border: 'none',
                     borderRadius: 10,
-                    cursor: (loading || !responseText.trim()) ? 'not-allowed' : 'pointer',
+                    cursor: (loading || !responseText.trim() || !isLockedByMe) ? 'not-allowed' : 'pointer',
                     fontWeight: '700',
                     boxShadow: (loading || !responseText.trim()) 
                       ? 'none' 
@@ -379,7 +467,7 @@ export default function MessageDetail({ messageId, agentName }) {
                 >
                   {loading ? '⏳ Sending...' : '📤 Send Response'}
                 </button>
-                {!loading && responseText.trim() && (
+                {!loading && responseText.trim() && isLockedByMe && (
                   <span style={{ fontSize: 12, color: '#51cf66', fontWeight: '600' }}>
                     ✓ Ready to send
                   </span>

@@ -35,7 +35,8 @@ const PORT = process.env.PORT || 4002;
 
 initSocket(server); // attach socket.io and event handlers
 
-sequelize.sync().then(() => {
+// Use alter:true to auto-add new columns (SQLite safe)
+sequelize.sync({ alter: true }).then(() => {
   server.listen(PORT, () => {
     console.log(`Backend listening on http://localhost:${PORT}`);
   });

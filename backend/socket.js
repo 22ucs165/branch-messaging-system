@@ -14,9 +14,14 @@ function initSocket(server) {
   io.on('connection', socket => {
     console.log('✅ Socket connected:', socket.id);
 
-    socket.on('join-agents', () => {
+    socket.on('join-agents', (payload) => {
       socket.join('agents');
-      console.log(`📨 Socket ${socket.id} joined agents room`);
+      let branch = 'general';
+      if (payload && payload.branch) {
+        branch = String(payload.branch);
+        socket.join(`branch:${branch}`);
+      }
+      console.log(`📨 Socket ${socket.id} joined agents room${branch ? ' and branch:'+branch : ''}`);
     });
 
     socket.on('disconnect', () => {
@@ -38,6 +43,7 @@ async function broadcastNewMessage(message) {
   }
   console.log('📤 Broadcasting new message:', message.id);
   io.to('agents').emit('new-message', message);
+  if (message.branch) io.to(`branch:${message.branch}`).emit('new-message', message);
 }
 
 async function broadcastUpdate(message) {
@@ -47,6 +53,7 @@ async function broadcastUpdate(message) {
   }
   console.log('📤 Broadcasting message update:', message.id);
   io.to('agents').emit('update-message', message);
+  if (message.branch) io.to(`branch:${message.branch}`).emit('update-message', message);
 }
 
 module.exports = { initSocket, broadcastNewMessage, broadcastUpdate };

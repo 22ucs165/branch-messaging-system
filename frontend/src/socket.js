@@ -20,9 +20,9 @@ socket.on('disconnect', (reason) => {
   console.log('🔌 Socket disconnected:', reason);
 });
 
-export function joinAgentsRoom() {
-  socket.emit('join-agents');
-  console.log('📨 Joined agents room');
+export function joinAgentsRoom({ branch } = {}) {
+  socket.emit('join-agents', { branch });
+  console.log('📨 Joined agents room', branch ? `for branch: ${branch}` : '');
 }
 
 export default socket;

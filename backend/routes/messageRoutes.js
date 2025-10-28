@@ -14,4 +14,9 @@ router.get('/:id', controller.getMessageById);
 // respond to message
 router.post('/:id/respond', controller.respondToMessage);
 
+// lock/unlock/keepalive for concurrency control
+router.post('/:id/lock', controller.lockMessage);
+router.post('/:id/unlock', controller.unlockMessage);
+router.post('/:id/keepalive', controller.keepaliveLock);
+
 module.exports = router;

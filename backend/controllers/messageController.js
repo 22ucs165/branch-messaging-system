@@ -35,7 +35,7 @@ function computeUrgency(body) {
 
 exports.createMessage = async (req, res) => {
   try {
-    const { customerName, customerEmail, body } = req.body;
+    const { customerName, customerEmail, body, branch } = req.body;
     if (!body) return res.status(400).json({ error: 'body required' });
 
     const score = computeUrgency(body);
@@ -46,7 +46,9 @@ exports.createMessage = async (req, res) => {
       customerEmail,
       body,
       urgentScore: score,
-      urgentFlag
+      urgentFlag,
+      branch: branch || 'general',
+      status: 'PENDING'
     });
 
     // broadcast
@@ -64,6 +66,8 @@ exports.getMessages = async (req, res) => {
     const where = {};
     if (req.query.unresponded === 'true') where.responded = false;
     if (req.query.urgent === 'true') where.urgentFlag = true;
+    if (req.query.branch) where.branch = req.query.branch;
+    if (req.query.status) where.status = req.query.status;
     
     // Filter by email if provided (case-insensitive)
     if (req.query.email) {
@@ -99,18 +103,110 @@ exports.getMessageById = async (req, res) => {
 exports.respondToMessage = async (req, res) => {
   try {
     const { id } = req.params;
-    const { responseBody, agentName } = req.body;
+    const { responseBody, agentName, agentId } = req.body;
     const message = await Message.findByPk(id);
     if (!message) return res.status(404).json({ error: 'not found' });
+
+    // If locked by another agent and not expired, block
+    const now = new Date();
+    if (message.lockOwnerId && message.lockOwnerId !== agentId) {
+      if (!message.lockExpiresAt || new Date(message.lockExpiresAt) > now) {
+        return res.status(409).json({ 
+          error: 'locked', 
+          message: `Locked by ${message.lockOwnerName}`,
+          lockOwnerName: message.lockOwnerName
+        });
+      }
+    }
 
     message.responseBody = responseBody;
     message.responded = true;
     message.respondedAt = new Date();
-    message.assignedAgent = agentName || null;
+  message.assignedAgent = agentName || null;
+  message.status = 'ANSWERED';
+  message.lockOwnerId = null;
+  message.lockOwnerName = null;
+  message.lockExpiresAt = null;
 
     await message.save();
 
     broadcastUpdate(message);
+    res.json(message);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'server error' });
+  }
+};
+
+// Acquire a lock on a message for an agent
+exports.lockMessage = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { agentId, agentName, ttlMs = 5 * 60 * 1000 } = req.body; // default 5 min
+    if (!agentId || !agentName) return res.status(400).json({ error: 'agentId and agentName required' });
+
+    const message = await Message.findByPk(id);
+    if (!message) return res.status(404).json({ error: 'not found' });
+
+    const now = new Date();
+    const expired = !message.lockExpiresAt || new Date(message.lockExpiresAt) <= now;
+
+    if (message.lockOwnerId && message.lockOwnerId !== agentId && !expired) {
+      return res.status(409).json({ error: 'locked', lockOwnerName: message.lockOwnerName });
+    }
+
+    message.lockOwnerId = agentId;
+    message.lockOwnerName = agentName;
+    message.lockExpiresAt = new Date(now.getTime() + Number(ttlMs));
+    message.status = 'IN_PROGRESS';
+    await message.save();
+
+    broadcastUpdate(message);
+    res.json(message);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'server error' });
+  }
+};
+
+// Release a lock (if held by the agent)
+exports.unlockMessage = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { agentId } = req.body;
+    if (!agentId) return res.status(400).json({ error: 'agentId required' });
+
+    const message = await Message.findByPk(id);
+    if (!message) return res.status(404).json({ error: 'not found' });
+
+    if (message.lockOwnerId && message.lockOwnerId !== agentId) {
+      return res.status(409).json({ error: 'locked', lockOwnerName: message.lockOwnerName });
+    }
+
+    message.lockOwnerId = null;
+    message.lockOwnerName = null;
+    message.lockExpiresAt = null;
+    if (!message.responded) message.status = 'PENDING';
+    await message.save();
+
+    broadcastUpdate(message);
+    res.json(message);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'server error' });
+  }
+};
+
+// Keep the lock alive (extend)
+exports.keepaliveLock = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { agentId, ttlMs = 5 * 60 * 1000 } = req.body;
+    const message = await Message.findByPk(id);
+    if (!message) return res.status(404).json({ error: 'not found' });
+    if (message.lockOwnerId !== agentId) return res.status(409).json({ error: 'not-lock-owner' });
+    message.lockExpiresAt = new Date(Date.now() + Number(ttlMs));
+    await message.save();
     res.json(message);
   } catch (err) {
     console.error(err);

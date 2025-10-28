@@ -8,6 +8,16 @@ export default function AgentPortal() {
   const [messages, setMessages] = useState([]);
   const [selected, setSelected] = useState(null);
   const [agentName, setAgentName] = useState('Agent-' + Math.floor(Math.random()*900 + 100));
+  const [agentId] = useState(() => {
+    // sticky id per browser session
+    const key = 'agentId';
+    const existing = localStorage.getItem(key);
+    if (existing) return existing;
+    const id = 'agent-' + Math.random().toString(36).slice(2, 10);
+    localStorage.setItem(key, id);
+    return id;
+  });
+  const [branch, setBranch] = useState(() => localStorage.getItem('agentBranch') || 'general');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [connected, setConnected] = useState(false);
@@ -16,7 +26,7 @@ export default function AgentPortal() {
     // Socket connection handlers
     socket.on('connect', () => {
       setConnected(true);
-      joinAgentsRoom();
+      joinAgentsRoom({ branch });
     });
 
     socket.on('disconnect', () => {
@@ -26,14 +36,14 @@ export default function AgentPortal() {
     // Join agents room if already connected
     if (socket.connected) {
       setConnected(true);
-      joinAgentsRoom();
+      joinAgentsRoom({ branch });
     }
 
     // Load initial messages
     async function load() {
       try {
         setLoading(true);
-        const msgs = await fetchMessages();
+        const msgs = await fetchMessages({ branch });
         setMessages(msgs);
         if (msgs.length > 0) setSelected(msgs[0].id);
         setError(null);
@@ -64,7 +74,7 @@ export default function AgentPortal() {
       socket.off('new-message');
       socket.off('update-message');
     };
-  }, []);
+  }, [branch]);
 
   return (
     <div>
@@ -102,7 +112,7 @@ export default function AgentPortal() {
         <div style={{ 
           display: 'flex', 
           alignItems: 'center', 
-          gap: '8px',
+          gap: '12px',
           background: 'rgba(255,255,255,0.7)',
           padding: '8px 16px',
           borderRadius: '8px',
@@ -123,6 +133,27 @@ export default function AgentPortal() {
             }}
             placeholder="Agent Name"
           />
+          <span style={{ fontSize: '14px', color: '#666', marginLeft: 8 }}>🏢</span>
+          <select
+            value={branch}
+            onChange={(e)=>{ setBranch(e.target.value); localStorage.setItem('agentBranch', e.target.value); }}
+            style={{
+              border: '1px solid #e0e0e0',
+              background: '#fff',
+              fontSize: 13,
+              fontWeight: 600,
+              color: '#333',
+              borderRadius: 8,
+              padding: '6px 10px'
+            }}
+            title="Branch"
+          >
+            <option value="general">General</option>
+            <option value="north">North</option>
+            <option value="south">South</option>
+            <option value="east">East</option>
+            <option value="west">West</option>
+          </select>
         </div>
       </div>
       
@@ -144,7 +175,7 @@ export default function AgentPortal() {
           )}
         </div>
         <div style={{ flex: 1 }}>
-          <MessageDetail messageId={selected} agentName={agentName} />
+          <MessageDetail messageId={selected} agentName={agentName} agentId={agentId} branch={branch} />
         </div>
       </div>
       <style>{`

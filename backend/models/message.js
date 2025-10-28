@@ -50,6 +50,30 @@ module.exports = (sequelize) => {
     assignedAgent: {
       type: DataTypes.STRING,
       allowNull: true
+    },
+    // Multi-agent/branch support
+    branch: {
+      type: DataTypes.STRING,
+      allowNull: true,
+      defaultValue: 'general'
+    },
+    status: {
+      // PENDING, IN_PROGRESS, ANSWERED
+      type: DataTypes.STRING,
+      allowNull: false,
+      defaultValue: 'PENDING'
+    },
+    lockOwnerId: {
+      type: DataTypes.STRING,
+      allowNull: true
+    },
+    lockOwnerName: {
+      type: DataTypes.STRING,
+      allowNull: true
+    },
+    lockExpiresAt: {
+      type: DataTypes.DATE,
+      allowNull: true
     }
   }, {
     tableName: 'messages',

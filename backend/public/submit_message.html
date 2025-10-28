@@ -587,6 +587,26 @@
         </div>
 
         <div class="form-group">
+          <label for="branch">
+            🏢 Branch (optional)
+            <span class="help-tooltip">
+              <span class="tooltip-icon">?</span>
+              <span class="tooltip-text">Choose the branch closest to you so your message reaches the right team faster</span>
+            </span>
+          </label>
+          <div class="icon-input">
+            <select id="branch" name="branch">
+              <option value="general">General</option>
+              <option value="north">North</option>
+              <option value="south">South</option>
+              <option value="east">East</option>
+              <option value="west">West</option>
+            </select>
+          </div>
+          <div class="input-hint">This helps route your message to the correct team</div>
+        </div>
+
+        <div class="form-group">
           <label for="body">
             💭 Your Message
             <span class="help-tooltip">
@@ -662,6 +682,7 @@
     const charCountContainer = document.getElementById('charCountContainer');
     const nameInput = document.getElementById('customerName');
     const emailInput = document.getElementById('customerEmail');
+  const branchSelect = document.getElementById('branch');
     const keywordHighlighter = document.getElementById('keywordHighlighter');
     const detectedKeywords = document.getElementById('detectedKeywords');
     const urgencyPreview = document.getElementById('urgencyPreview');
@@ -697,6 +718,7 @@
           if (data.name) nameInput.value = data.name;
           if (data.email) emailInput.value = data.email;
           if (data.body) bodyTextarea.value = data.body;
+          if (data.branch) branchSelect.value = data.branch;
           updateCharCount();
           updateUrgency();
           updateProgress();
@@ -715,6 +737,7 @@
           name: nameInput.value,
           email: emailInput.value,
           body: bodyTextarea.value,
+          branch: branchSelect.value,
           timestamp: new Date().toISOString()
         };
         localStorage.setItem('messageDraft', JSON.stringify(draft));
@@ -903,6 +926,10 @@
     });
 
     emailInput.addEventListener('blur', validateEmail);
+    branchSelect.addEventListener('change', () => {
+      updateProgress();
+      saveDraft();
+    });
 
     bodyTextarea.addEventListener('input', () => {
       updateCharCount();
@@ -925,7 +952,8 @@
       const formData = {
         customerName: form.customerName.value.trim(),
         customerEmail: form.customerEmail.value.trim(),
-        body: form.body.value.trim()
+        body: form.body.value.trim(),
+        branch: form.branch.value
       };
 
       try {
